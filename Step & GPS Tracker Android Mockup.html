@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step &amp; GPS Tracker — Android Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#0b0f14',
+            card: '#131a22',
+            cardElevated: '#1a232e',
+            accent: '#10b981',
+            accentTeal: '#06b6d4',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle styling for the phone bezel and scrollbar */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #17202c 0%, #070a0e 70%);
+      min-height: 100vh;
+    }
+
+    .phone-bezel {
+      box-shadow:
+        0 0 0 2px #2b3645,
+        0 0 0 6px #0f141a,
+        0 30px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    .app-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+
+    .ring-transition {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="text-slate-100 flex items-center justify-center p-2 sm:p-6 overflow-x-hidden">
+  <!-- Main responsive wrapper -->
+  <div class="w-full max-w-[430px] flex flex-col items-center">
+    <!-- Subtle helper caption outside the phone -->
+    <div class="w-full flex items-center justify-between text-[11px] text-slate-400 px-2 mb-2">
+      <span>Interactive Flet / Android M3 Mockup</span>
+      <span id="sim-badge" class="text-emerald-400 font-medium">Simulated Walk (Altenkirchen)</span>
+    </div>
+
+    <!-- Smartphone Frame -->
+    <div class="phone-bezel w-full bg-[#0b0f14] rounded-[42px] overflow-hidden border border-slate-700/70 flex flex-col h-[840px] max-h-[92vh] relative">
+      <!-- Android Status Bar + Camera Punch-hole -->
+      <div class="bg-[#0e141b] px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-medium text-slate-300 select-none shrink-0 relative">
+        <span id="status-clock">08:40</span>
+        <div class="w-3.5 h-3.5 rounded-full bg-black border border-slate-700/80 absolute left-1/2 -translate-x-1/2 top-2.5"></div>
+        <div class="flex items-center gap-2">
+          <span>5G</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-4 h-2.5 border border-slate-400 rounded-[2px] p-[1px] inline-flex items-center">
+              <span class="w-full h-full bg-emerald-400 rounded-[1px]"></span>
+            </span>
+            85%
+          </span>
+        </div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="bg-[#0e141b] border-b border-slate-800/80 px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <!-- Footprints SVG -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm-2.5 6.5c-1.4 0-2.5 1.1-2.5 2.5 0 2.2 1.8 4.2 3.4 5.4.5.4 1.1.1 1.1-.5v-6.9c0-.3-.2-.5-.5-.5h-1.5Zm10.5-5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Zm-1 5.8c-.3 0-.5.2-.5.5v6.4c0 .6.6.9 1.1.5 1.5-1.1 3.1-2.9 3.1-4.9 0-1.4-1.1-2.5-2.5-2.5H16Z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm font-bold tracking-tight text-white truncate">Step &amp; GPS Tracker</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="status-label" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Idle</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="btn-quick-settings"
+          type="button"
+          aria-label="Open Settings"
+          class="p-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-700/80 text-slate-200 transition active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Toast / Message Banner (replaces alert()) -->
+      <div id="toast-banner" class="hidden mx-3 mt-2 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-medium flex items-center justify-between shrink-0">
+        <span id="toast-text">Action completed</span>
+        <button id="toast-close" type="button" class="text-emerald-300 hover:text-white ml-2">✕</button>
+      </div>
+
+      <!-- Scrollable Tab Content Area -->
+      <main class="flex-1 overflow-y-auto app-scroll px-3.5 py-3 space-y-3.5">
+        <!-- ================= TAB 1: TRACKER ================= -->
+        <section id="tab-tracker" class="space-y-3.5">
+          <!-- Step Progress Ring Card -->
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-3xl p-4 flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <svg class="w-44 h-44 -rotate-90" viewBox="0 0 160 160">
+                <defs>
+                  <linearGradient id="stepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#06b6d4" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="80"
+                  cy="80"
+                  r="66"
+                  fill="none"
+                  stroke="#1f2a37"
+                  stroke-width="12"
+                />
+                <circle
+                  id="step-ring"
+                  cx="80"
+                  cy="80"
+                  r="66"
+                  fill="none"
+                  stroke="url(#stepGrad)"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                  class="ring-transition"
+                  stroke-dasharray="414.69"
+                  stroke-dashoffset="414.69"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
+                <span id="ring-steps" class="text-3xl font-extrabold tracking-tight text-white tabular-nums">0</span>
+                <span class="text-[10px] font-semibold tracking-widest uppercase text-slate-400 mt-0.5">Steps</span>
+                <span id="ring-goal" class="text-[11px] text-emerald-400 font-medium mt-1">Goal: 10,000 · 0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2x2 Summary Cards -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400 text-[11px]">
+                <span class="text-emerald-400">↗</span>
+                <span>Distance</span>
+              </div>
+              <div id="metric-distance" class="text-lg font-bold text-white mt-1 tabular-nums">0.00 km</div>
+            </div>
+            <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400 text-[11px]">
+                <span class="text-cyan-400">⏱</span>
+                <span>Duration</span>
+              </div>
+              <div id="metric-duration" class="text-lg font-bold text-white mt-1 tabular-nums">00:00:00</div>
+            </div>
+            <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400 text-[11px]">
+                <span class="text-amber-400">⚡</span>
+                <span>Avg. Pace</span>
+              </div>
+              <div id="metric-pace" class="text-lg font-bold text-white mt-1 tabular-nums">--:-- min/km</div>
+            </div>
+            <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400 text-[11px]">
+                <span class="text-orange-400">🔥</span>
+                <span>Calories</span>
+              </div>
+              <div id="metric-calories" class="text-lg font-bold text-white mt-1 tabular-nums">0 kcal</div>
+            </div>
+          </div>
+
+          <!-- GPS Telemetry Card -->
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                GPS Telemetry
+              </span>
+              <span id="gps-accuracy" class="text-[11px] text-slate-400 tabular-nums">Accuracy: ±4.0 m</span>
+            </div>
+            <div id="gps-coords" class="text-sm font-semibold text-white tabular-nums">
+              Lat: 50.68420° N · Lon: 7.64150° E
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+              <span id="gps-altitude">Altitude: 248 m</span>
+              <span id="gps-interval">Interval: Every 2s</span>
+            </div>
+          </div>
+
+          <!-- High-Contrast Start / Pause / Stop Controls -->
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="btn-start"
+              type="button"
+              class="py-3.5 px-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-950/60 hover:brightness-110 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none"
+            >
+              ▶ Start
+            </button>
+            <button
+              id="btn-pause"
+              type="button"
+              disabled
+              class="py-3.5 px-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-950/50 hover:brightness-110 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none"
+            >
+              ❚❚ Pause
+            </button>
+            <button
+              id="btn-stop"
+              type="button"
+              disabled
+              class="py-3.5 px-3 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-950/60 hover:brightness-110 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none"
+            >
+              ■ Stop
+            </button>
+          </div>
+
+          <!-- Last / Live Snapshot Selector -->
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Snapshot Log</h2>
+              <select
+                id="tracker-session-select"
+                class="bg-[#0b0f14] border border-slate-700 text-slate-200 text-[11px] rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-400 max-w-[215px] truncate"
+              >
+                <option value="current">Current / Last Run</option>
+              </select>
+            </div>
+            <div id="snapshot-list" class="space-y-1.5 max-h-56 overflow-y-auto app-scroll pr-0.5">
+              <div class="text-xs text-slate-500 text-center py-6">
+                Press <span class="text-emerald-400 font-semibold">Start</span> to record periodic GPS &amp; step snapshots.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: HISTORY ================= -->
+        <section id="tab-history" class="hidden space-y-3">
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white">Saved Sessions</h2>
+              <p id="history-count" class="text-[11px] text-slate-400">0 sessions stored locally</p>
+            </div>
+            <button
+              id="btn-export-all-json"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 active:scale-95 transition"
+            >
+              Copy JSON
+            </button>
+          </div>
+
+          <div id="history-list" class="space-y-2.5"></div>
+
+          <!-- Selected Session JSON Inspector -->
+          <div id="json-inspector" class="hidden bg-[#131a22] border border-slate-800/90 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">Session JSON Preview</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-copy-selected-json" type="button" class="text-[11px] text-emerald-400 hover:underline">Copy</button>
+                <button id="btn-download-selected-json" type="button" class="text-[11px] text-cyan-400 hover:underline">Download</button>
+              </div>
+            </div>
+            <pre id="json-preview-code" class="text-[10px] leading-relaxed bg-[#0b0f14] border border-slate-800 rounded-xl p-2.5 text-emerald-300 overflow-x-auto max-h-48 app-scroll"></pre>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: STATISTICS ================= -->
+        <section id="tab-statistics" class="hidden space-y-3">
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">Steps per Snapshot</h2>
+                <p class="text-[11px] text-slate-400">Delta steps recorded at each GPS checkpoint</p>
+              </div>
+              <span id="stats-total-steps" class="text-xs font-bold text-emerald-400 tabular-nums">0 steps</span>
+            </div>
+            <div class="bg-[#0b0f14] border border-slate-800/80 rounded-xl p-2">
+              <svg id="steps-chart" viewBox="0 0 360 160" class="w-full h-40 block"></svg>
+            </div>
+          </div>
+
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">Cumulative Distance</h2>
+                <p class="text-[11px] text-slate-400">Haversine track progression (km)</p>
+              </div>
+              <span id="stats-total-dist" class="text-xs font-bold text-cyan-400 tabular-nums">0.00 km</span>
+            </div>
+            <div class="bg-[#0b0f14] border border-slate-800/80 rounded-xl p-2">
+              <canvas id="distance-canvas" class="w-full h-36 block"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: SETTINGS ================= -->
+        <section id="tab-settings" class="hidden space-y-3">
+          <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-4 space-y-4">
+            <h2 class="text-sm font-bold text-white">Sensor &amp; Tracking Calibration</h2>
+
+            <!-- Step Threshold Slider -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label for="setting-threshold" class="text-slate-300 font-medium">UserAccelerometer Threshold</label>
+                <span id="setting-threshold-val" class="text-emerald-400 font-bold tabular-nums">1.60 m/s²</span>
+              </div>
+              <input
+                id="setting-threshold"
+                type="range"
+                min="0.8"
+                max="3.2"
+                step="0.1"
+                value="1.6"
+                class="w-full accent-emerald-400 cursor-pointer"
+              />
+              <p class="text-[10px] text-slate-400">Lower = more sensitive (pocket), higher = fewer false positives.</p>
+            </div>
+
+            <!-- Sampling Interval Selector -->
+            <div class="space-y-1.5">
+              <label for="setting-interval" class="block text-xs text-slate-300 font-medium">Snapshot Sampling Interval</label>
+              <select
+                id="setting-interval"
+                class="w-full bg-[#0b0f14] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"
+              >
+                <option value="2" selected>Every 2 seconds (Demo / Fast)</option>
+                <option value="5">Every 5 seconds (Recommended)</option>
+                <option value="10">Every 10 seconds (Battery Saver)</option>
+              </select>
+            </div>
+
+            <!-- Daily Step Goal -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label for="setting-goal" class="text-slate-300 font-medium">Daily Step Goal</label>
+                <span id="setting-goal-val" class="text-cyan-400 font-bold tabular-nums">10,000</span>
+              </div>
+              <input
+                id="setting-goal"
+                type="range"
+                min="2000"
+                max="25000"
+                step="500"
+                value="10000"
+                class="w-full accent-cyan-400 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="bg-[#131a22] border border-rose-500/30 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400">Storage</h3>
+            <p class="text-[11px] text-slate-400">Sessions are persisted locally in your browser's localStorage for this mockup.</p>
+            <button
+              id="btn-clear-history"
+              type="button"
+              class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold hover:bg-rose-500/25 active:scale-95 transition"
+            >
+              Clear All Saved Sessions
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar (4 Working Tabs) -->
+      <nav class="bg-[#0e141b] border-t border-slate-800/90 grid grid-cols-4 shrink-0">
+        <button
+          data-tab="tracker"
+          type="button"
+          class="nav-btn py-2.5 flex flex-col items-center gap-1 text-emerald-400 font-semibold transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm-2.5 6.5c-1.4 0-2.5 1.1-2.5 2.5 0 2.2 1.8 4.2 3.4 5.4.5.4 1.1.1 1.1-.5v-6.9c0-.3-.2-.5-.5-.5h-1.5Zm10.5-5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Zm-1 5.8c-.3 0-.5.2-.5.5v6.4c0 .6.6.9 1.1.5 1.5-1.1 3.1-2.9 3.1-4.9 0-1.4-1.1-2.5-2.5-2.5H16Z" />
+          </svg>
+          <span class="text-[10px]">Tracker</span>
+        </button>
+        <button
+          data-tab="history"
+          type="button"
+          class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[10px]">History</span>
+        </button>
+        <button
+          data-tab="statistics"
+          type="button"
+          class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="text-[10px]">Statistics</span>
+        </button>
+        <button
+          data-tab="settings"
+          type="button"
+          class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="text-[10px]">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Android Gesture Bar -->
+      <div class="bg-[#0e141b] py-2 flex justify-center shrink-0">
+        <div class="w-28 h-1 rounded-full bg-slate-600/80"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'flet_step_gps_tracker_sessions_v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 66; // ~414.69
+
+      // Realistic walking waypoints around Altenkirchen (Westerwald)
+      const ROUTE_WAYPOINTS = [
+        { lat: 50.6842, lon: 7.6415, alt: 248 },
+        { lat: 50.6849, lon: 7.6426, alt: 251 },
+        { lat: 50.6858, lon: 7.6439, alt: 255 },
+        { lat: 50.6869, lon: 7.6448, alt: 259 },
+        { lat: 50.6881, lon: 7.6442, alt: 262 },
+        { lat: 50.6890, lon: 7.6427, alt: 258 },
+        { lat: 50.6884, lon: 7.6409, alt: 253 },
+        { lat: 50.6870, lon: 7.6398, alt: 250 },
+        { lat: 50.6854, lon: 7.6404, alt: 249 },
+      ];
+
+      // Application state
+      const state = {
+        status: 'idle', // 'idle' | 'recording' | 'paused'
+        steps: 0,
+        distanceKm: 0,
+        durationSec: 0,
+        snapshots: [],
+        sessions: [],
+        activeTab: 'tracker',
+        threshold: 1.6,
+        intervalSec: 2,
+        goal: 10000,
+        routeIndex: 0,
+        selectedJsonSessionId: null,
+      };
+
+      let sampleTimer = null;
+      let clockTimer = null;
+
+      // DOM references
+      const el = {
+        clock: document.getElementById('status-clock'),
+        statusDot: document.getElementById('status-dot'),
+        statusLabel: document.getElementById('status-label'),
+        toastBanner: document.getElementById('toast-banner'),
+        toastText: document.getElementById('toast-text'),
+        toastClose: document.getElementById('toast-close'),
+        ring: document.getElementById('step-ring'),
+        ringSteps: document.getElementById('ring-steps'),
+        ringGoal: document.getElementById('ring-goal'),
+        metricDistance: document.getElementById('metric-distance'),
+        metricDuration: document.getElementById('metric-duration'),
+        metricPace: document.getElementById('metric-pace'),
+        metricCalories: document.getElementById('metric-calories'),
+        gpsAccuracy: document.getElementById('gps-accuracy'),
+        gpsCoords: document.getElementById('gps-coords'),
+        gpsAltitude: document.getElementById('gps-altitude'),
+        gpsInterval: document.getElementById('gps-interval'),
+        btnStart: document.getElementById('btn-start'),
+        btnPause: document.getElementById('btn-pause'),
+        btnStop: document.getElementById('btn-stop'),
+        btnQuickSettings: document.getElementById('btn-quick-settings'),
+        sessionSelect: document.getElementById('tracker-session-select'),
+        snapshotList: document.getElementById('snapshot-list'),
+        historyCount: document.getElementById('history-count'),
+        historyList: document.getElementById('history-list'),
+        btnExportAllJson: document.getElementById('btn-export-all-json'),
+        jsonInspector: document.getElementById('json-inspector'),
+        jsonPreviewCode: document.getElementById('json-preview-code'),
+        btnCopySelectedJson: document.getElementById('btn-copy-selected-json'),
+        btnDownloadSelectedJson: document.getElementById('btn-download-selected-json'),
+        stepsChart: document.getElementById('steps-chart'),
+        statsTotalSteps: document.getElementById('stats-total-steps'),
+        distanceCanvas: document.getElementById('distance-canvas'),
+        statsTotalDist: document.getElementById('stats-total-dist'),
+        settingThreshold: document.getElementById('setting-threshold'),
+        settingThresholdVal: document.getElementById('setting-threshold-val'),
+        settingInterval: document.getElementById('setting-interval'),
+        settingGoal: document.getElementById('setting-goal'),
+        settingGoalVal: document.getElementById('setting-goal-val'),
+        btnClearHistory: document.getElementById('btn-clear-history'),
+        navBtns: document.querySelectorAll('.nav-btn'),
+        tabs: {
+          tracker: document.getElementById('tab-tracker'),
+          history: document.getElementById('tab-history'),
+          statistics: document.getElementById('tab-statistics'),
+          settings: document.getElementById('tab-settings'),
+        },
+      };
+
+      function showToast(msg) {
+        el.toastText.textContent = msg;
+        el.toastBanner.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toastBanner.classList.add('hidden'), 2800);
+      }
+
+      el.toastClose.addEventListener('click', () => el.toastBanner.classList.add('hidden'));
+
+      function copyToClipboard(text, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(label || 'Copied to clipboard');
+        } catch (err) {
+          showToast('Copy failed');
+        }
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function formatDuration(sec) {
+        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      function formatClockNow() {
+        const now = new Date();
+        return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+
+      function formatTimestampNow() {
+        const now = new Date();
+        return now.toTimeString().slice(0, 8);
+      }
+
+      function loadSessions() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.sessions = parsed;
+          }
+        } catch (e) {
+          state.sessions = [];
+        }
+      }
+
+      function saveSessions() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions));
+        } catch (e) {
+          // Ignore storage quota errors in restricted frames
+        }
+      }
+
+      function updateStatusUI() {
+        if (state.status === 'recording') {
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          el.statusLabel.className = 'text-[10px] font-semibold uppercase tracking-wider text-emerald-400';
+          el.statusLabel.textContent = 'Recording Live';
+          el.btnStart.disabled = true;
+          el.btnPause.disabled = false;
+          el.btnStop.disabled = false;
+        } else if (state.status === 'paused') {
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          el.statusLabel.className = 'text-[10px] font-semibold uppercase tracking-wider text-amber-400';
+          el.statusLabel.textContent = 'Paused';
+          el.btnStart.disabled = false;
+          el.btnStart.textContent = '▶ Resume';
+          el.btnPause.disabled = true;
+          el.btnStop.disabled = false;
+        } else {
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          el.statusLabel.className = 'text-[10px] font-semibold uppercase tracking-wider text-slate-400';
+          el.statusLabel.textContent = 'Idle';
+          el.btnStart.disabled = false;
+          el.btnStart.textContent = '▶ Start';
+          el.btnPause.disabled = true;
+          el.btnStop.disabled = true;
+        }
+      }
+
+      function updateMetricsUI() {
+        const pct = Math.min(100, Math.round((state.steps / state.goal) * 100));
+        const offset = RING_CIRCUMFERENCE * (1 - Math.min(1, state.steps / state.goal));
+        el.ring.style.strokeDashoffset = String(offset);
+        el.ringSteps.textContent = state.steps.toLocaleString();
+        el.ringGoal.textContent = `Goal: ${state.goal.toLocaleString()} · ${pct}%`;
+
+        el.metricDistance.textContent = `${state.distanceKm.toFixed(2)} km`;
+        el.metricDuration.textContent = formatDuration(state.durationSec);
+
+        if (state.distanceKm > 0.01 && state.durationSec > 0) {
+          const paceMinPerKm = (state.durationSec / 60) / state.distanceKm;
+          const pMin = Math.floor(paceMinPerKm);
+          const pSec = Math.round((paceMinPerKm - pMin) * 60);
+          el.metricPace.textContent = `${pMin}:${String(pSec).padStart(2, '0')} min/km`;
+        } else {
+          el.metricPace.textContent = '--:-- min/km';
+        }
+
+        const kcal = Math.round(state.steps * 0.042);
+        el.metricCalories.textContent = `${kcal} kcal`;
+        el.gpsInterval.textContent = `Interval: Every ${state.intervalSec}s`;
+      }
+
+      function renderSnapshots(points) {
+        if (!points || points.length === 0) {
+          el.snapshotList.innerHTML =
+            '<div class="text-xs text-slate-500 text-center py-6">Press <span class="text-emerald-400 font-semibold">Start</span> to record periodic GPS &amp; step snapshots.</div>';
+          return;
+        }
+        el.snapshotList.innerHTML = points
+          .slice()
+          .reverse()
+          .map(
+            (p) => `
+            <div class="bg-[#0b0f14] border border-slate-800/80 rounded-xl px-2.5 py-2 flex items-center justify-between text-[11px] tabular-nums">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-slate-500 shrink-0">${p.time}</span>
+                <span class="font-semibold text-white shrink-0">${p.steps.toLocaleString()} steps</span>
+                <span class="text-slate-400 truncate">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</span>
+              </div>
+              <span class="text-emerald-400 font-semibold ml-2 shrink-0">+${p.deltaSteps}</span>
+            </div>`
+          )
+          .join('');
+      }
+
+      function populateSessionSelect() {
+        const currentVal = el.sessionSelect.value;
+        el.sessionSelect.innerHTML = '<option value="current">Current / Last Run</option>';
+        state.sessions.forEach((s, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(s.id);
+          opt.textContent = `Session #${state.sessions.length - i} (${s.distanceKm.toFixed(2)} km, ${s.steps} steps)`;
+          el.sessionSelect.appendChild(opt);
+        });
+        if ([...el.sessionSelect.options].some((o) => o.value === currentVal)) {
+          el.sessionSelect.value = currentVal;
+        }
+      }
+
+      function renderHistory() {
+        el.historyCount.textContent = `${state.sessions.length} session${state.sessions.length === 1 ? '' : 's'} stored locally`;
+        if (state.sessions.length === 0) {
+          el.historyList.innerHTML =
+            '<div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-6 text-center text-xs text-slate-400">No completed sessions yet. Start and stop a walk on the Tracker tab.</div>';
+          el.jsonInspector.classList.add('hidden');
+          return;
+        }
+
+        el.historyList.innerHTML = state.sessions
+          .map(
+            (s) => `
+            <div class="bg-[#131a22] border border-slate-800/90 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-white">${s.dateLabel}</div>
+                  <div class="text-[11px] text-slate-400 tabular-nums">
+                    ${s.steps.toLocaleString()} steps · ${s.distanceKm.toFixed(2)} km · ${formatDuration(s.durationSec)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-inspect-id="${s.id}"
+                  class="inspect-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 font-semibold transition"
+                >
+                  JSON
+                </button>
+              </div>
+              <div class="text-[10px] text-slate-500">${s.snapshots.length} GPS checkpoints</div>
+            </div>`
+          )
+          .join('');
+
+        el.historyList.querySelectorAll('.inspect-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-inspect-id'));
+            const session = state.sessions.find((x) => x.id === id);
+            if (!session) return;
+            state.selectedJsonSessionId = id;
+            el.jsonInspector.classList.remove('hidden');
+            el.jsonPreviewCode.textContent = JSON.stringify(session, null, 2);
+          });
+        });
+      }
+
+      function renderStatistics() {
+        const sourcePoints =
+          state.snapshots.length > 0
+            ? state.snapshots
+            : state.sessions[0]?.snapshots || [];
+
+        const totalSteps = sourcePoints.length ? sourcePoints[sourcePoints.length - 1].steps : 0;
+        const totalDist =
+          state.snapshots.length > 0
+            ? state.distanceKm
+            : state.sessions[0]?.distanceKm || 0;
+
+        el.statsTotalSteps.textContent = `${totalSteps.toLocaleString()} steps`;
+        el.statsTotalDist.textContent = `${totalDist.toFixed(2)} km`;
+
+        // SVG Bar Chart of delta steps per snapshot
+        const svg = el.stepsChart;
+        svg.innerHTML = '';
+        if (sourcePoints.length === 0) {
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', '180');
+          txt.setAttribute('y', '85');
+          txt.setAttribute('fill', '#64748b');
+          txt.setAttribute('font-size', '12');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.textContent = 'No snapshot data yet';
+          svg.appendChild(txt);
+        } else {
+          const slice = sourcePoints.slice(-14);
+          const maxDelta = Math.max(1, ...slice.map((p) => p.deltaSteps));
+          const barW = 320 / slice.length;
+          slice.forEach((p, idx) => {
+            const h = Math.max(4, (p.deltaSteps / maxDelta) * 115);
+            const x = 22 + idx * barW;
+            const y = 136 - h;
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', String(x + 2));
+            rect.setAttribute('y', String(y));
+            rect.setAttribute('width', String(Math.max(6, barW - 6)));
+            rect.setAttribute('height', String(h));
+            rect.setAttribute('rx', '4');
+            rect.setAttribute('fill', '#10b981');
+            svg.appendChild(rect);
+          });
+        }
+
+        // Canvas Cumulative Distance Line Chart
+        const canvas = el.distanceCanvas;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        if (sourcePoints.length < 2) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Record at least 2 GPS snapshots for distance curve', rect.width / 2, rect.height / 2);
+          return;
+        }
+
+        const maxKm = Math.max(0.05, ...sourcePoints.map((p) => p.cumKm || 0));
+        const padX = 14;
+        const padY = 16;
+        const plotW = rect.width - padX * 2;
+        const plotH = rect.height - padY * 2;
+
+        ctx.beginPath();
+        sourcePoints.forEach((p, i) => {
+          const x = padX + (i / (sourcePoints.length - 1)) * plotW;
+          const y = padY + plotH - ((p.cumKm || 0) / maxKm) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      function takeSnapshot() {
+        if (state.status !== 'recording') return;
+
+        // Simulate UserAccelerometer peak-based step delta tuned by threshold
+        const sensitivityFactor = Math.max(0.5, 2.2 - state.threshold * 0.5);
+        const deltaSteps = Math.max(
+          2,
+          Math.round((3 + Math.random() * 6) * (state.intervalSec / 2) * sensitivityFactor)
+        );
+        state.steps += deltaSteps;
+        state.durationSec += state.intervalSec;
+
+        const prev = state.snapshots.length ? state.snapshots[state.snapshots.length - 1] : null;
+        const wp = ROUTE_WAYPOINTS[state.routeIndex % ROUTE_WAYPOINTS.length];
+        state.routeIndex += 1;
+
+        const jitterLat = (Math.random() - 0.5) * 0.00018;
+        const jitterLon = (Math.random() - 0.5) * 0.00018;
+        const lat = wp.lat + jitterLat;
+        const lon = wp.lon + jitterLon;
+        const accuracy = (2.8 + Math.random() * 3.2).toFixed(1);
+
+        if (prev) {
+          state.distanceKm += haversineKm(prev.lat, prev.lon, lat, lon);
+        }
+
+        const point = {
+          time: formatTimestampNow(),
+          steps: state.steps,
+          deltaSteps,
+          lat,
+          lon,
+          alt: wp.alt,
+          cumKm: Number(state.distanceKm.toFixed(4)),
+        };
+        state.snapshots.push(point);
+
+        el.gpsCoords.textContent = `Lat: ${lat.toFixed(5)}° N · Lon: ${lon.toFixed(5)}° E`;
+        el.gpsAccuracy.textContent = `Accuracy: ±${accuracy} m`;
+        el.gpsAltitude.textContent = `Altitude: ${wp.alt} m`;
+
+        updateMetricsUI();
+        if (el.sessionSelect.value === 'current') {
+          renderSnapshots(state.snapshots);
+        }
+        if (state.activeTab === 'statistics') {
+          renderStatistics();
+        }
+      }
+
+      function startLoop() {
+        stopLoop();
+        takeSnapshot();
+        sampleTimer = setInterval(takeSnapshot, state.intervalSec * 1000);
+      }
+
+      function stopLoop() {
+        if (sampleTimer) {
+          clearInterval(sampleTimer);
+          sampleTimer = null;
+        }
+      }
+
+      // Button handlers
+      el.btnStart.addEventListener('click', () => {
+        if (state.status === 'idle') {
+          state.steps = 0;
+          state.distanceKm = 0;
+          state.durationSec = 0;
+          state.snapshots = [];
+          el.sessionSelect.value = 'current';
+          showToast('Tracking started (simulated Altenkirchen route)');
+        } else {
+          showToast('Tracking resumed');
+        }
+        state.status = 'recording';
+        updateStatusUI();
+        updateMetricsUI();
+        startLoop();
+      });
+
+      el.btnPause.addEventListener('click', () => {
+        if (state.status !== 'recording') return;
+        state.status = 'paused';
+        stopLoop();
+        updateStatusUI();
+        showToast('Tracking paused');
+      });
+
+      el.btnStop.addEventListener('click', () => {
+        if (state.status === 'idle') return;
+        state.status = 'idle';
+        stopLoop();
+        updateStatusUI();
+
+        if (state.snapshots.length > 0) {
+          const session = {
+            id: Date.now(),
+            dateLabel: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+            steps: state.steps,
+            distanceKm: Number(state.distanceKm.toFixed(3)),
+            durationSec: state.durationSec,
+            snapshots: state.snapshots.slice(),
+          };
+          state.sessions.unshift(session);
+          saveSessions();
+          populateSessionSelect();
+          renderHistory();
+          showToast(`Saved session (${session.steps} steps, ${session.distanceKm.toFixed(2)} km)`);
+        }
+      });
+
+      el.sessionSelect.addEventListener('change', () => {
+        if (el.sessionSelect.value === 'current') {
+          renderSnapshots(state.snapshots);
+          return;
+        }
+        const s = state.sessions.find((x) => String(x.id) === el.sessionSelect.value);
+        renderSnapshots(s ? s.snapshots : []);
+      });
+
+      // Tabs
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        Object.entries(el.tabs).forEach(([k, node]) => {
+          node.classList.toggle('hidden', k !== tabName);
+        });
+        el.navBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('text-emerald-400', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+        if (tabName === 'history') renderHistory();
+        if (tabName === 'statistics') renderStatistics();
+      }
+
+      el.navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      el.btnQuickSettings.addEventListener('click', () => switchTab('settings'));
+
+      // Settings handlers
+      el.settingThreshold.addEventListener('input', () => {
+        state.threshold = Number(el.settingThreshold.value);
+        el.settingThresholdVal.textContent = `${state.threshold.toFixed(2)} m/s²`;
+      });
+
+      el.settingInterval.addEventListener('change', () => {
+        state.intervalSec = Number(el.settingInterval.value);
+        updateMetricsUI();
+        if (state.status === 'recording') {
+          startLoop();
+        }
+        showToast(`Sampling interval set to ${state.intervalSec}s`);
+      });
+
+      el.settingGoal.addEventListener('input', () => {
+        state.goal = Number(el.settingGoal.value);
+        el.settingGoalVal.textContent = state.goal.toLocaleString();
+        updateMetricsUI();
+      });
+
+      el.btnClearHistory.addEventListener('click', () => {
+        state.sessions = [];
+        saveSessions();
+        populateSessionSelect();
+        renderHistory();
+        showToast('All saved sessions cleared');
+      });
+
+      // JSON Export handlers
+      el.btnExportAllJson.addEventListener('click', () => {
+        copyToClipboard(JSON.stringify(state.sessions, null, 2), 'All sessions JSON copied');
+      });
+
+      el.btnCopySelectedJson.addEventListener('click', () => {
+        copyToClipboard(el.jsonPreviewCode.textContent || '', 'Session JSON copied');
+      });
+
+      el.btnDownloadSelectedJson.addEventListener('click', () => {
+        const s = state.sessions.find((x) => x.id === state.selectedJsonSessionId);
+        if (!s) return;
+        const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tracker-session-${s.id}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON download started');
+      });
+
+      // Clock & initial render
+      el.clock.textContent = formatClockNow();
+      clockTimer = setInterval(() => {
+        el.clock.textContent = formatClockNow();
+      }, 15000);
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'statistics') renderStatistics();
+      });
+
+      loadSessions();
+      populateSessionSelect();
+      updateStatusUI();
+      updateMetricsUI();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
