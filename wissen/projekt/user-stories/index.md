@@ -1,13 +1,14 @@
 # User Stories
 
-Vom Projektmanager aus den Anforderungen ([Flet Sensor Overview](../../../Flet%20Sensor%20Overview.pdf), [Android-Mockup](../../../Step%20%26%20GPS%20Tracker%20Android%20Mockup.html)) abgeleitet. Je Story eine Datei (`type: User Story`), Format siehe [/projekt/phasen.md](/projekt/phasen.md). Aufgaben verweisen über das Feld `user_story` auf ihre Story; der `planner` plant ausschließlich aus User Stories und [Technischer Spec](/projekt/technische-spec.md).
+Vom Projektmanager aus den Anforderungen ([Flet Sensor Overview](../../../../Flet%20Sensor%20Overview.pdf), [Android-Mockup](../../../../Step%20%26%20GPS%20Tracker%20Android%20Mockup.html)) abgeleitet. Je Story eine Datei (`type: User Story`), Format siehe [/projekt/phasen.md](/projekt/phasen.md). Aufgaben verweisen über das Feld `user_story` auf ihre Story; der `planner` plant ausschließlich aus User Stories und [Technischer Spec](/projekt/technische-spec.md).
 
 # Offene User Stories
 
-* [US-11: Zuverlässige Aufzeichnung bei gesperrtem Display](us-11.md) — Status `offen`, Priorität `mittel`
 * [US-12: Weg auf einer Offline-Karte sehen](us-12.md) — Status `offen`, Priorität `niedrig`
 
 # Umgesetzte User Stories
+
+* [US-11: Zuverlässige Aufzeichnung bei gesperrtem Display](us-11.md) — Status `umgesetzt`, Priorität `mittel` (Gerätetest T2 ausstehend)
 
 * [US-1: Aufzeichnung starten, pausieren, fortsetzen und stoppen](us-1.md) — Status `umgesetzt`, Priorität `hoch`
 * [US-2: Schritte erkennen und Schwellwert kalibrieren](us-2.md) — Status `umgesetzt`, Priorität `hoch`

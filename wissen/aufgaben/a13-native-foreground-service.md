@@ -2,8 +2,8 @@
 type: Task
 title: "A13: Native Hintergrundzuverlässigkeit"
 description: Android-Foreground-Service für zuverlässige GPS-/Sensor-Aufzeichnung bei gesperrtem Display evaluieren und umsetzen.
-task_status: offen
-phase: 2 Planung
+task_status: zur Abnahme
+phase: 7 Dokumentation
 priority: mittel
 assigned_to: coder
 user_story: /projekt/user-stories/us-11.md
@@ -31,7 +31,7 @@ Die Aufzeichnung auch bei längerem Lauf mit ausgeschaltetem Bildschirm und akti
 
 # Kontext
 
-[Flet Sensor Overview](../../Flet%20Sensor%20Overview.pdf): „Background execution" und „Screen-off vs. Wakelock"; [README.md](../../README.md): „Bekannte Grenzen / Hinweise"; [Technische Spec](/projekt/technische-spec.md). Der aktuelle MVP nutzt `Wakelock` + Akku-Einstellung „Uneingeschränkt".
+[Flet Sensor Overview](../../../Flet%20Sensor%20Overview.pdf): „Background execution" und „Screen-off vs. Wakelock"; [README.md](../../../README.md): „Bekannte Grenzen / Hinweise"; [Technische Spec](/projekt/technische-spec.md). Der aktuelle MVP nutzt `Wakelock` + Akku-Einstellung „Uneingeschränkt".
 
 # Betroffene Dateien
 
@@ -39,4 +39,7 @@ Die Aufzeichnung auch bei längerem Lauf mit ausgeschaltetem Bildschirm und akti
 
 # Ergebnisse
 
-*Noch nicht umgesetzt.*
+- **2026-12-23 (Umsetzung):** Android-Foreground-Service über den bereits vorhandenen `flet-geolocator`-Positionsstream verdrahtet (keine neue Abhängigkeit): `src/tracker/foreground.py` erzeugt die flache `ForegroundNotificationConfiguration` (Titel, Text, Channel, `set_ongoing`, Wake-Lock) und schaltet den Stream bei `Start`/`Resume` auf „Recording“, bei `Pause` auf „Tracking paused“ und entfernt bei `Stop` Handler + Konfiguration, sodass Android den Dienst beendet. `StepCounterApp` nutzt frische Stream-Fixes für Snapshots und fällt sonst auf `get_current_position()` zurück; Task-Cancellation beim Stop wartet auf `loop_task`/`ticker_task` (keine hängenden Tasks).
+- **2026-12-23 (T1/T3):** 31/31 Unit-Tests grün (`PYTHONPATH=src python3 -m unittest discover -s tests`): Foreground-Service-Lifecycle, Notification-Texte, Stream-Fix ohne Polling, Manifest-Test.
+- **2026-12-23 (AK-3):** `pyproject.toml` deklariert `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` und `POST_NOTIFICATIONS`; `INTERNET` bleibt `false`; JSON-/CSV-Formate unverändert.
+- **Offen (T2/AK-2):** 30-Minuten-Lauf mit gesperrtem Display auf realem Android-Gerät ist in dieser Umgebung nicht ausführbar und muss beim Gerätetest nachgeholt werden.

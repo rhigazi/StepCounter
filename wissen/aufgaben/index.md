@@ -2,18 +2,17 @@
 
 Alle Aufgaben liegen als eigene Dateien in diesem Verzeichnis. Das Format ist in [/projekt/phasen.md](/projekt/phasen.md) definiert; jede Aufgabe ist so dokumentiert, dass ein `coder` sie eigenständig abarbeiten kann.
 
-Stand: 2026-12-23 — A1–A12 bilden den bereits umgesetzten Ist-Stand ab (rückwirkend aus Code, `README.md`, 27 grünen Tests und `build/apk/stepcounter.apk` übernommen); A13–A16 sind dokumentierte, noch offene Folgeoptionen.
+Stand: 2026-12-23 — A1–A12 bilden den umgesetzten Ist-Stand ab; A13 ist umgesetzt und liegt zur Abnahme (31/31 Tests grün, Gerätetest T2 ausstehend); A14–A16 sind dokumentierte, noch offene Folgeoptionen.
 
 # Offene Aufgaben
 
-* [A13: Native Hintergrundzuverlässigkeit](/aufgaben/a13-native-foreground-service.md) — Priorität `mittel`, Phase `2 Planung`
 * [A14: Hardware-Schrittzähler](/aufgaben/a14-os-schrittzaehler.md) — Priorität `mittel`, Phase `2 Planung`
 * [A15: Offline-Kartenansicht](/aufgaben/a15-offline-kartenansicht.md) — Priorität `niedrig`, Phase `2 Planung`
 * [A16: CSV in Downloads / Teilen](/aufgaben/a16-csv-downloads-und-teilen.md) — Priorität `niedrig`, Phase `2 Planung`
 
 # Laufende Aufgaben
 
-*Noch keine.*
+* [A13: Native Hintergrundzuverlässigkeit](/aufgaben/a13-native-foreground-service.md) — Priorität `mittel`, Phase `7 Dokumentation` (Gerätetest T2 ausstehend)
 
 # Abgeschlossene Aufgaben
 

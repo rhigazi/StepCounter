@@ -19,6 +19,7 @@ from pathlib import Path
 import flet as ft
 import flet_geolocator as fg
 
+from .foreground import ForegroundService
 from .logic import (
     DEFAULT_GOAL_STEPS,
     DEFAULT_MAX_ACCURACY_M,
@@ -171,6 +172,7 @@ class StepCounterApp:
         # Hardware services (kept alive in page.services).
         self.geolocator = fg.Geolocator()
         self.wakelock = ft.Wakelock()
+        self.foreground = ForegroundService()
         self.clipboard = ft.Clipboard()
         self.user_accel = ft.UserAccelerometer(
             interval=ft.Duration(milliseconds=100),
@@ -1684,6 +1686,7 @@ class StepCounterApp:
             now = time.monotonic()
             self.paused_total += max(0.0, now - self.paused_started)
             self.status = "recording"
+            self.foreground.resume(self.geolocator)
             self._update_status_ui()
             self.page.update()
             self._show_toast("Recording resumed.", GREEN)
@@ -1708,6 +1711,7 @@ class StepCounterApp:
         self.started_monotonic = time.monotonic()
         self.paused_started = 0.0
         self.paused_total = 0.0
+        self.foreground.start(self.geolocator, self.interval_sec)
 
         self._reset_gps_ui()
         self._render_snapshots(self.points)
@@ -1731,6 +1735,7 @@ class StepCounterApp:
             return
         self.status = "paused"
         self.paused_started = time.monotonic()
+        self.foreground.pause(self.geolocator)
         self._update_status_ui()
         self.page.update()
         self._show_toast(
@@ -1751,13 +1756,21 @@ class StepCounterApp:
             )
         self.status = "idle"
 
-        for task in (self.loop_task, self.ticker_task):
-            if task is not None and not task.done():
-                task.cancel()
+        tasks = [
+            task
+            for task in (self.loop_task, self.ticker_task)
+            if task is not None and not task.done()
+        ]
+        for task in tasks:
+            task.cancel()
+        for task in tasks:
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await task
         self.loop_task = None
         self.ticker_task = None
 
         self.user_accel.enabled = False
+        self.foreground.stop(self.geolocator)
         with contextlib.suppress(Exception):
             await self.wakelock.disable()
 
@@ -1835,7 +1848,9 @@ class StepCounterApp:
         altitude: float | None = None
 
         try:
-            position = await self.geolocator.get_current_position()
+            position = self.foreground.latest_fresh_position()
+            if position is None:
+                position = await self.geolocator.get_current_position()
             if position is not None:
                 lat = (
                     float(position.latitude)

@@ -8,6 +8,7 @@ Alle Daten bleiben lokal auf dem Gerät: **kein Cloud-Sync, kein Account, keine 
 - **Start / Pause / Resume / Stop** über große, gut erreichbare Buttons
 - **Schrittzählung** über `UserAccelerometer` (Schwellwert + 350 ms Cooldown gegen Doppelzählung)
 - **GPS-Telemetrie** über `flet-geolocator`: Koordinaten, Genauigkeit, Höhe, Intervall
+- **Hintergrundzuverlässigkeit**: Während der Aufzeichnung hält ein sichtbarer Android-Foreground-Service (Positionsstream von `flet-geolocator`, ohne neue Abhängigkeit) GPS und Aufzeichnung bei gesperrtem Display aktiv; `Pause` passt die Benachrichtigung an, `Stop` beendet den Dienst zuverlässig
 - **Distanz** zwischen aufeinanderfolgenden GPS-Fixes per Haversine-Formel; ungenaue Fixes (> 30 m) werden für die Distanz ignoriert
 - **Periodische Snapshots** mit Zeitstempel, Schritten, Delta-Schritten, Koordinaten, Genauigkeit und kumulierter Distanz
 - **Lokale Speicherung** als JSON pro Lauf: `<App-Dokumente>/tracker_sessions/run_YYYYMMDD_HHMMSS.json`
@@ -39,11 +40,12 @@ StepCounter/
 │   ├── main.py             # Einstiegspunkt (ft.run)
 │   └── tracker/
 │       ├── app.py          # Flet-UI, Zustandsmaschine, Sensor-/GPS-Loop
+│       ├── foreground.py   # Android-Foreground-Service-Lifecycle (Geolocator-Stream)
 │       ├── logic.py        # Haversine, Pace, Kalorien, StepDetector (UI-frei)
 │       ├── models.py       # TrackPoint, SessionSnapshot (JSON-Serialisierung)
 │       └── storage.py      # JSON/CSV-Speicherung, Settings, Clear All
 ├── tests/
-│   └── test_tracker.py     # Unit- + Lifecycle-Tests (27 Tests)
+│   └── test_tracker.py     # Unit- + Lifecycle-Tests (31 Tests)
 ├── StepCounter.ipynb       # Google-Colab-Notebook: APK bauen und herunterladen
 ├── Flet Sensor Overview.pdf
 └── Step & GPS Tracker Android Mockup.html
@@ -81,7 +83,7 @@ Falls der Build nach der App-ID / Signatur fragt: Die Werte kommen aus `pyprojec
 Nach der Installation auf dem Telefon:
 
 1. Standortberechtigung beim ersten Start erlauben („Beim Verwenden der App“).
-2. Für zuverlässige Aufzeichnung bei gesperrtem Bildschirm: **Einstellungen → Apps → StepCounter → Akku → Uneingeschränkt**.
+2. Für zuverlässige Aufzeichnung bei gesperrtem Bildschirm: **Einstellungen → Apps → StepCounter → Akku → Uneingeschränkt**. Während der Aufzeichnung läuft ein sichtbarer Android-Foreground-Service; auf Android 13+ Benachrichtigungen für die App erlauben, damit die Statusbenachrichtigung angezeigt wird.
 3. GPS/Standort muss aktiviert sein; sonst zeigt die App eine klare Meldung und startet nicht.
 4. Der `UserAccelerometer` liefert keine OS-Schrittzählerdaten; die Erkennung ist ein Prototyp-Ansatz. Schwellwert im Settings-Tab an Tasche/Armband anpassen.
 
@@ -98,6 +100,7 @@ Abgedeckt sind u. a.:
 - JSON-Roundtrip, korrupte Dateien, Sortierung, eindeutige Session-IDs
 - CSV-Format inkl. BOM, `;`-Trenner, Header und leerer GPS-Felder
 - Kompletter Lifecycle Start → Pause → Resume → Stop mit JSON-/CSV-Persistenz
+- Foreground-Service-Lifecycle (Notification-Texte, Start/Pause/Resume/Stop), Positionsstream-Fix ohne Polling, Manifest-Permissions (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `INTERNET=false`)
 - GPS-Fehler, ungenaue Fixes (> 30 m), Berechtigungsfälle, Settings-Persistenz, Clear-All-Dialog
 
 ## CSV-Format
@@ -111,6 +114,6 @@ run_20261223_084205;08:42:10;21;9;50.684310;7.641620;3.8;0.0120
 ## Bekannte Grenzen / Hinweise
 
 - Die App ist für **persönliche Nutzung per Sideload** gedacht, nicht für den Play Store.
-- Android Doze/Akku-Optimierung kann bei längerem Betrieb mit ausgeschaltetem Bildschirm Sensor-/Timer-Callbacks drosseln; Wakelock hält den Bildschirm während der Aufzeichnung wach (Akkuverbrauch). Für zuverlässige Hintergrundaufzeichnung wäre ein natives Foreground-Service-Plugin nötig.
+- Android Doze/Akku-Optimierung kann Sensor-/Timer-Callbacks drosseln; während der Aufzeichnung hält deshalb ein sichtbarer Foreground-Service den Prozess aktiv und liefert laufend GPS-Fixes über den `flet-geolocator`-Positionsstream. Der `Wakelock` bleibt zusätzlich als Best-Effort-Absicherung aktiv; ein 30-Minuten-Langzeittest mit gesperrtem Display ist geräteabhängig auf realer Hardware zu verifizieren.
 - Die Schrittzeile in der CSV enthält bewusst keine Höhendaten (Header laut Spezifikation); die Höhe wird im JSON und in der GPS-Telemetrie geführt.
 - Kein Karten-View (würde Online-Tiles benötigen); die Distanzkurve im Statistics-Tab ist rein lokal.

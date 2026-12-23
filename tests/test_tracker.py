@@ -8,6 +8,7 @@ import json
 import math
 import sys
 import tempfile
+import tomllib
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -18,6 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import flet_geolocator as fg
 
 from tracker.app import StepCounterApp
+from tracker.foreground import (
+    NOTIFICATION_CHANNEL_NAME,
+    NOTIFICATION_TITLE,
+    PAUSED_NOTIFICATION_TEXT,
+    RECORDING_NOTIFICATION_TEXT,
+    ForegroundService,
+    build_foreground_location_configuration,
+)
 from tracker.logic import (
     StepDetector,
     estimate_calories,
@@ -304,6 +313,9 @@ class _FakeGeolocator:
         self.requests = 0
         self.service_enabled = True
         self.status = fg.GeolocatorPermissionStatus.ALWAYS
+        self.configuration = None
+        self.on_position_change = None
+        self.position_calls = 0
 
     async def is_location_service_enabled(self) -> bool:
         return self.service_enabled
@@ -317,9 +329,15 @@ class _FakeGeolocator:
         return self.status
 
     async def get_current_position(self):
+        self.position_calls += 1
         if self.positions:
             return self.positions.pop(0)
         return None
+
+    def emit_position(self, position: SimpleNamespace) -> None:
+        handler = self.on_position_change
+        if callable(handler):
+            handler(SimpleNamespace(position=position))
 
 
 class _FakeWakelock:
@@ -331,6 +349,86 @@ class _FakeWakelock:
 
     async def disable(self) -> None:
         self.enabled = False
+
+
+class ForegroundServiceTests(unittest.TestCase):
+    def test_configuration_is_flattened_for_flet_geolocator_dart_parser(self) -> None:
+        config = build_foreground_location_configuration(5.0, "recording")
+        self.assertEqual(config["accuracy"], "best")
+        self.assertEqual(config["distance_filter"], 0)
+        self.assertEqual(config["interval_duration"].milliseconds, 5000)
+        self.assertEqual(
+            config["foreground_notification_title"], NOTIFICATION_TITLE
+        )
+        self.assertEqual(
+            config["foreground_notification_text"], RECORDING_NOTIFICATION_TEXT
+        )
+        self.assertEqual(
+            config["foreground_notification_channel_name"],
+            NOTIFICATION_CHANNEL_NAME,
+        )
+        self.assertTrue(config["foreground_notification_set_ongoing"])
+        self.assertTrue(config["foreground_notification_enable_wake_lock"])
+        # Dart's parseLocationSettings() reads flat keys; nested config would be ignored.
+        self.assertNotIn("foreground_notification_config", config)
+
+    def test_lifecycle_start_pause_resume_stop(self) -> None:
+        geo = _FakeGeolocator()
+        service = ForegroundService()
+
+        service.start(geo, 5.0)
+        self.assertEqual(service.status, "recording")
+        self.assertIsInstance(geo.configuration, dict)
+        self.assertEqual(
+            geo.configuration["foreground_notification_text"],
+            RECORDING_NOTIFICATION_TEXT,
+        )
+        self.assertTrue(callable(geo.on_position_change))
+
+        position = SimpleNamespace(
+            latitude=50.6842, longitude=7.6415, accuracy=4.0, altitude=248.0
+        )
+        geo.emit_position(position)
+        self.assertIs(service.latest_fresh_position(), position)
+
+        service.pause(geo)
+        self.assertEqual(service.status, "paused")
+        self.assertEqual(
+            geo.configuration["foreground_notification_text"],
+            PAUSED_NOTIFICATION_TEXT,
+        )
+        self.assertTrue(callable(geo.on_position_change))
+
+        service.resume(geo)
+        self.assertEqual(service.status, "recording")
+        self.assertEqual(
+            geo.configuration["foreground_notification_text"],
+            RECORDING_NOTIFICATION_TEXT,
+        )
+
+        service.stop(geo)
+        self.assertEqual(service.status, "stopped")
+        self.assertIsNone(geo.configuration)
+        self.assertIsNone(geo.on_position_change)
+        self.assertIsNone(service.latest_fresh_position())
+
+
+class ManifestTests(unittest.TestCase):
+    def test_foreground_service_permissions_declared_and_internet_disabled(self) -> None:
+        pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        with pyproject.open("rb") as handle:
+            config = tomllib.load(handle)
+        permissions = config["tool"]["flet"]["android"]["permission"]
+
+        self.assertIs(permissions.get("android.permission.FOREGROUND_SERVICE"), True)
+        self.assertIs(
+            permissions.get("android.permission.FOREGROUND_SERVICE_LOCATION"), True
+        )
+        self.assertIs(permissions.get("android.permission.ACCESS_FINE_LOCATION"), True)
+        self.assertIs(permissions.get("android.permission.ACCESS_COARSE_LOCATION"), True)
+        self.assertIs(permissions.get("android.permission.WAKE_LOCK"), True)
+        self.assertIs(permissions.get("android.permission.POST_NOTIFICATIONS"), True)
+        self.assertIs(permissions.get("android.permission.INTERNET"), False)
 
 
 class AppLifecycleTests(unittest.IsolatedAsyncioTestCase):
@@ -384,6 +482,12 @@ class AppLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.app.stop_btn.disabled)
         self.assertTrue(self.wake.enabled)
         self.assertTrue(self.app.user_accel.enabled)
+        self.assertEqual(self.app.foreground.status, "recording")
+        self.assertEqual(
+            self.geo.configuration["foreground_notification_text"],
+            RECORDING_NOTIFICATION_TEXT,
+        )
+        self.assertTrue(callable(self.geo.on_position_change))
         self.assertTrue(self.app.session_id.startswith("run_"))
         self.assertIn("Recording locally", self.app.toast_text.value)
 
@@ -431,6 +535,11 @@ class AppLifecycleTests(unittest.IsolatedAsyncioTestCase):
         # Pause holds sampling and step accumulation.
         await self.app._on_pause(None)
         self.assertEqual(self.app.status, "paused")
+        self.assertEqual(self.app.foreground.status, "paused")
+        self.assertEqual(
+            self.geo.configuration["foreground_notification_text"],
+            PAUSED_NOTIFICATION_TEXT,
+        )
         self.assertEqual(self.app.status_label.value, "PAUSED")
         self.assertEqual(self.app.start_btn.content, "Resume")
         self.assertFalse(self.app.start_btn.disabled)
@@ -445,12 +554,22 @@ class AppLifecycleTests(unittest.IsolatedAsyncioTestCase):
         session_id = self.app.session_id
         await self.app._on_start(None)
         self.assertEqual(self.app.status, "recording")
+        self.assertEqual(self.app.foreground.status, "recording")
+        self.assertEqual(
+            self.geo.configuration["foreground_notification_text"],
+            RECORDING_NOTIFICATION_TEXT,
+        )
         self.assertEqual(self.app.session_id, session_id)
         self.assertTrue(self.app.start_btn.disabled)
         self.assertFalse(self.app.pause_btn.disabled)
 
         await self.app._on_stop(None)
         self.assertEqual(self.app.status, "idle")
+        self.assertEqual(self.app.foreground.status, "stopped")
+        self.assertIsNone(self.geo.configuration)
+        self.assertIsNone(self.geo.on_position_change)
+        self.assertIsNone(self.app.loop_task)
+        self.assertIsNone(self.app.ticker_task)
         self.assertFalse(self.wake.enabled)
         self.assertFalse(self.app.user_accel.enabled)
         self.assertFalse(self.app.start_btn.disabled)
@@ -568,6 +687,24 @@ class AppLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.page.dialogs, [])
         self.assertIn("Stop the current run", self.app.toast_text.value)
         self.app.status = "idle"
+
+    async def test_stream_position_feeds_snapshot_without_polling(self) -> None:
+        await self.app._on_start(None)
+        await self._cancel_loops()
+        position = SimpleNamespace(
+            latitude=50.6842, longitude=7.6415, accuracy=4.0, altitude=248.0
+        )
+        self.geo.emit_position(position)
+        calls_before = self.geo.position_calls
+
+        await self.app._take_snapshot()
+
+        self.assertEqual(self.geo.position_calls, calls_before)
+        self.assertEqual(len(self.app.points), 1)
+        self.assertEqual(self.app.points[0].lat, 50.6842)
+        self.assertEqual(self.app.points[0].lon, 7.6415)
+        self.assertEqual(self.app.points[0].altitude_m, 248.0)
+        await self.app._on_stop(None)
 
     async def test_settings_handlers_update_state_and_persist(self) -> None:
         self.app._on_threshold_change(SimpleNamespace(control=SimpleNamespace(value=2.14)))
