@@ -44,6 +44,7 @@ StepCounter/
 │       └── storage.py      # JSON/CSV-Speicherung, Settings, Clear All
 ├── tests/
 │   └── test_tracker.py     # Unit- + Lifecycle-Tests (27 Tests)
+├── StepCounter.ipynb       # Google-Colab-Notebook: APK bauen und herunterladen
 ├── Flet Sensor Overview.pdf
 └── Step & GPS Tracker Android Mockup.html
 ```
@@ -70,10 +71,12 @@ Voraussetzungen für `flet build apk`: Java 17+, Flutter/Android-Toolchain (Flet
 
 ```bash
 uv run flet build apk
-# Ergebnis: build/apk/... .apk  -> aufs Telefon kopieren und installieren
+# Ergebnis: build/apk/stepcounter.apk  -> aufs Telefon kopieren und installieren
 ```
 
-Falls der Build nach der App-ID / Signatur fragt: Die Werte kommen aus `pyproject.toml` (`org = "local.personal"`, `product = "StepCounter"`).
+Alternativ ohne lokale Toolchain: **`StepCounter.ipynb` in Google Colab** öffnen (Badge im Notebook) – installiert JDK 17 + Flet 1.1.4, klont das Repo, baut das APK und lädt es herunter. Benötigt ein Colab-Secret `GITHUB_TOKEN`.
+
+Falls der Build nach der App-ID / Signatur fragt: Die Werte kommen aus `pyproject.toml` (`org = "local.personal"`, `product = "StepCounter"`, Paket-ID `local.personal.stepcounter`).
 
 Nach der Installation auf dem Telefon:
 
