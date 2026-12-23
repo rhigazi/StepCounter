@@ -45,3 +45,6 @@ tools/qmd-repo/
 graphify-out/
 # Lokale Wissens-Backups
 wissen-backup-*.tar.gz
+
+# Lokale PM-Tool-Arbeitskopie (Werkzeuge sind bereits im Repo-Root integriert)
+/pmTool/

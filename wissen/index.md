@@ -6,6 +6,8 @@ okf_version: "0.2"
 
 Einstiegspunkt für den Projektmanager. Zu Session-Beginn diese Datei und die verlinkten Übersichten lesen — nicht den gesamten Code.
 
+**Projekt:** Step & GPS Tracker (Offline-First-Flet-App für Android). Ist-Stand A1–A12 umgesetzt (27/27 Tests grün, APK gebaut), A13–A16 als Folgeoptionen offen — siehe [Features-Überblick](features.md).
+
 # Projekt
 
 * [Projektkonzept](projekt/konzept.md) - Ziel, Vision und Rahmenbedingungen des Projekts
