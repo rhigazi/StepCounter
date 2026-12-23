@@ -28,3 +28,20 @@ tracker_data/
 
 # OS
 .DS_Store
+config.json
+
+# Session-Laufzeitdateien (verwaltet von setup.sh)
+wissen/sessions/*.json
+wissen/sessions/**/*.lock
+wissen/sessions/postfach/
+wissen/aufgaben/.sperren/
+# Ende Session-Laufzeitdateien
+
+# QMD-Index (projektlokal, generiert)
+.qmd/
+tools/qmd-repo/
+
+# Code-Graph (generiert, projektlokal)
+graphify-out/
+# Lokale Wissens-Backups
+wissen-backup-*.tar.gz
