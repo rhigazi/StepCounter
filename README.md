@@ -74,7 +74,7 @@ uv run flet build apk
 # Ergebnis: build/apk/stepcounter.apk  -> aufs Telefon kopieren und installieren
 ```
 
-Alternativ ohne lokale Toolchain: **`StepCounter.ipynb` in Google Colab** öffnen (Badge im Notebook) – installiert JDK 17 + Flet 1.1.4, klont das Repo, baut das APK und lädt es herunter. Benötigt ein Colab-Secret `GITHUB_TOKEN`.
+Alternativ ohne lokale Toolchain: **`StepCounter.ipynb` in Google Colab** öffnen (Badge im Notebook) – installiert Flet 1.1.4, klont das Repo, baut das APK und lädt es herunter. Flet provisioniert JDK 17 und Android-SDK beim ersten Build selbst. Benötigt ein Colab-Secret `GITHUB_TOKEN`.
 
 Falls der Build nach der App-ID / Signatur fragt: Die Werte kommen aus `pyproject.toml` (`org = "local.personal"`, `product = "StepCounter"`, Paket-ID `local.personal.stepcounter`).
 
