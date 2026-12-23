@@ -1,0 +1,34 @@
+[project]
+name = "stepcounter"
+version = "0.1.0"
+description = "Offline-first personal GPS and step tracker for Android (Flet)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "flet==1.1.4",
+    "flet-geolocator==1.1.4",
+]
+
+[dependency-groups]
+dev = [
+    "flet-cli==1.1.4",
+]
+
+[tool.flet]
+org = "local.personal"
+product = "StepCounter"
+company = "Personal"
+copyright = "Personal use only"
+
+[tool.flet.app]
+path = "src"
+
+# Android manifest permissions. Internet is explicitly disabled: the app
+# stores and exports everything locally and makes no network requests.
+# Note: re-enable INTERNET temporarily only if you need `flet run --android`
+# hot-reload debugging over USB.
+[tool.flet.android.permission]
+"android.permission.ACCESS_FINE_LOCATION" = true
+"android.permission.ACCESS_COARSE_LOCATION" = true
+"android.permission.WAKE_LOCK" = true
+"android.permission.INTERNET" = false
